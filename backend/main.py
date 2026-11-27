@@ -185,6 +185,7 @@ def stream_analyze_symptoms(request: AnalyzeRequest):
     def events():
         chunks = []
         try:
+            yield f"data: {json.dumps({'type': 'start', 'emergency_detected': emergency_detected})}\n\n"
             for delta in stream_health_guidance(request):
                 chunks.append(delta)
                 yield f"data: {json.dumps({'type': 'token', 'text': delta}, ensure_ascii=False)}\n\n"

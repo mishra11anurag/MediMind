@@ -24,28 +24,18 @@ const SUG = [
 ];
 const RISK = { low: ['General guidance', '--low'], mod: ['General guidance', '--mod'], high: ['Seek urgent care', '--high'] };
 
-function extractPartialSummary(jsonText) {
-  const marker = '"summary"';
-  const markerIndex = jsonText.indexOf(marker);
-  if (markerIndex < 0) return '';
-  const colon = jsonText.indexOf(':', markerIndex + marker.length);
-  if (colon < 0) return '';
-  let i = colon + 1;
-  while (/\s/.test(jsonText[i] || '')) i += 1;
-  if (jsonText[i] !== '"') return '';
-  i += 1;
-
+function readPartialJsonString(source, quoteIndex) {
   let value = '';
   const escapes = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
-  for (; i < jsonText.length; i += 1) {
-    const char = jsonText[i];
-    if (char === '"') return value;
+  for (let i = quoteIndex + 1; i < source.length; i += 1) {
+    const char = source[i];
+    if (char === '"') return { value, complete: true, next: i + 1 };
     if (char !== '\\') { value += char; continue; }
     i += 1;
-    if (i >= jsonText.length) break;
-    const escaped = jsonText[i];
+    if (i >= source.length) break;
+    const escaped = source[i];
     if (escaped === 'u') {
-      const hex = jsonText.slice(i + 1, i + 5);
+      const hex = source.slice(i + 1, i + 5);
       if (hex.length < 4 || !/^[0-9a-f]{4}$/i.test(hex)) break;
       value += String.fromCharCode(parseInt(hex, 16));
       i += 4;
@@ -53,7 +43,50 @@ function extractPartialSummary(jsonText) {
       value += escapes[escaped] ?? escaped;
     }
   }
-  return value;
+  return { value, complete: false, next: source.length };
+}
+
+function partialJsonStringField(source, key) {
+  const markerIndex = source.indexOf(JSON.stringify(key));
+  if (markerIndex < 0) return '';
+  const colon = source.indexOf(':', markerIndex + key.length + 2);
+  if (colon < 0) return '';
+  let i = colon + 1;
+  while (/\s/.test(source[i] || '')) i += 1;
+  return source[i] === '"' ? readPartialJsonString(source, i).value : '';
+}
+
+function partialJsonStringArray(source, key) {
+  const markerIndex = source.indexOf(JSON.stringify(key));
+  if (markerIndex < 0) return [];
+  const colon = source.indexOf(':', markerIndex + key.length + 2);
+  if (colon < 0) return [];
+  let i = colon + 1;
+  while (/\s/.test(source[i] || '')) i += 1;
+  if (source[i] !== '[') return [];
+  i += 1;
+
+  const items = [];
+  while (i < source.length) {
+    while (/[\s,]/.test(source[i] || '')) i += 1;
+    if (source[i] !== '"') break;
+    const item = readPartialJsonString(source, i);
+    items.push(item.value);
+    if (!item.complete) break;
+    i = item.next;
+  }
+  return items;
+}
+
+function extractPartialGuidance(jsonText, risk = 'low') {
+  return {
+    risk,
+    intro: partialJsonStringField(jsonText, 'summary'),
+    why: partialJsonStringArray(jsonText, 'possible_causes'),
+    tips: partialJsonStringArray(jsonText, 'self_care_tips'),
+    seek: partialJsonStringArray(jsonText, 'when_to_seek_care'),
+    advice: partialJsonStringField(jsonText, 'general_advice'),
+  };
 }
 
 async function askBackend(message, onProgress) {
@@ -74,14 +107,18 @@ async function askBackend(message, onProgress) {
   let buffer = '';
   let generated = '';
   let completedResponse = null;
+  let streamedRisk = 'low';
 
   const handleFrame = (frame) => {
     const data = frame.split(/\r?\n/).filter((line) => line.startsWith('data:')).map((line) => line.slice(5).trimStart()).join('\n');
     if (!data) return;
     const event = JSON.parse(data);
-    if (event.type === 'token') {
+    if (event.type === 'start') {
+      streamedRisk = event.emergency_detected ? 'high' : 'low';
+      onProgress(extractPartialGuidance(generated, streamedRisk));
+    } else if (event.type === 'token') {
       generated += event.text || '';
-      onProgress(extractPartialSummary(generated));
+      onProgress(extractPartialGuidance(generated, streamedRisk));
     } else if (event.type === 'complete') {
       completedResponse = event.response;
     } else if (event.type === 'error') {
@@ -136,12 +173,13 @@ const AiBubble = ({ m }) => {
   return (
     <div className="cp-b">
       <span className="cp-risk" style={{ '--c': `var(${cssVar})` }}>{label}</span>
-      <p>{d.intro}</p>
-      <h4>Common reasons</h4><List items={d.why || []} />
-      <h4>What you can do</h4><List items={d.tips || []} />
-      <h4>See a doctor if</h4><List items={d.seek || []} />
+      {d.intro && <p>{d.intro}</p>}
+      {!!d.why?.length && <><h4>Common reasons</h4><List items={d.why} /></>}
+      {!!d.tips?.length && <><h4>What you can do</h4><List items={d.tips} /></>}
+      {!!d.seek?.length && <><h4>See a doctor if</h4><List items={d.seek} /></>}
       {d.advice && <><h4>General advice</h4><p>{d.advice}</p></>}
       {d.disclaimer && <div className="cp-src">{d.disclaimer}</div>}
+      {m.streaming && <span className="cp-stream-caret" aria-hidden="true" />}
     </div>
   );
 };
@@ -155,7 +193,7 @@ const Chat = () => {
   const [activeId, setActiveId] = useState(null);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [streamingText, setStreamingText] = useState('');
+  const [streamingData, setStreamingData] = useState(null);
   const [open, setOpen] = useState(false);
   const endRef = useRef(null);
   const taRef = useRef(null);
@@ -175,7 +213,7 @@ const Chat = () => {
     setActiveId(null);
   }, [key]);
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(chats)); } catch (e) { /* ignore */ } }, [chats, key]);
-  useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ block: 'end' }); }, [msgs.length, busy]);
+  useEffect(() => { if (endRef.current) endRef.current.scrollIntoView({ block: 'end' }); }, [msgs.length, busy, streamingData]);
   useEffect(() => {
     const t = taRef.current;
     if (t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
@@ -194,16 +232,16 @@ const Chat = () => {
     const add = (m) => setChats((c) => c.map((x) => (x.id === id ? { ...x, msgs: [...x.msgs, m] } : x)));
     add({ role: 'user', text });
     setInput('');
-    setStreamingText('');
+    setStreamingData(null);
     setBusy(true);
     try {
-      const data = await askBackend(text, setStreamingText);
+      const data = await askBackend(text, setStreamingData);
       add({ role: 'ai', data });
     } catch (error) {
       add({ role: 'ai', data: { text: error.message || 'Unable to reach the health assistant. Please try again.' }, error: true });
     } finally {
       setBusy(false);
-      setStreamingText('');
+      setStreamingData(null);
     }
   };
 
@@ -281,8 +319,8 @@ const Chat = () => {
             {busy && (
               <div className="cp-row a">
                 <div className="cp-av">M</div>
-                {streamingText ? (
-                  <div className="cp-b cp-streaming"><p>{streamingText}<span className="cp-stream-caret" aria-hidden="true" /></p></div>
+                {streamingData ? (
+                  <AiBubble m={{ data: streamingData, streaming: true }} />
                 ) : (
                   <div className="cp-b"><div className="cp-typing"><i /><i /><i /></div></div>
                 )}
