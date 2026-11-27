@@ -164,7 +164,22 @@ const LogoutIcon = () => <Ic size={18}><path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 00
 const SunIcon = () => <Ic><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></Ic>;
 const MoonIcon = () => <Ic fill="currentColor"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" /></Ic>;
 
-const List = ({ items }) => <ul>{items.map((x, i) => <li key={i}>{x}</li>)}</ul>;
+const TypewriterText = ({ text = '', animate = false }) => {
+  const characters = Array.from(text);
+  const [visible, setVisible] = useState(0);
+
+  useEffect(() => {
+    if (!animate || visible >= characters.length) return undefined;
+    const timer = setTimeout(() => setVisible((count) => Math.min(count + 1, characters.length)), 18);
+    return () => clearTimeout(timer);
+  }, [animate, characters.length, visible]);
+
+  return <>{animate ? characters.slice(0, visible).join('') : text}</>;
+};
+
+const List = ({ items, animate = false }) => (
+  <ul>{items.map((x, i) => <li key={i}><TypewriterText text={x} animate={animate} /></li>)}</ul>
+);
 
 const AiBubble = ({ m }) => {
   const d = m.data;
@@ -173,11 +188,11 @@ const AiBubble = ({ m }) => {
   return (
     <div className="cp-b">
       <span className="cp-risk" style={{ '--c': `var(${cssVar})` }}>{label}</span>
-      {d.intro && <p>{d.intro}</p>}
-      {!!d.why?.length && <><h4>Common reasons</h4><List items={d.why} /></>}
-      {!!d.tips?.length && <><h4>What you can do</h4><List items={d.tips} /></>}
-      {!!d.seek?.length && <><h4>See a doctor if</h4><List items={d.seek} /></>}
-      {d.advice && <><h4>General advice</h4><p>{d.advice}</p></>}
+      {d.intro && <p><TypewriterText text={d.intro} animate={m.animate} /></p>}
+      {!!d.why?.length && <><h4>Common reasons</h4><List items={d.why} animate={m.animate} /></>}
+      {!!d.tips?.length && <><h4>What you can do</h4><List items={d.tips} animate={m.animate} /></>}
+      {!!d.seek?.length && <><h4>See a doctor if</h4><List items={d.seek} animate={m.animate} /></>}
+      {d.advice && <><h4>General advice</h4><p><TypewriterText text={d.advice} animate={m.animate} /></p></>}
       {d.disclaimer && <div className="cp-src">{d.disclaimer}</div>}
       {m.streaming && <span className="cp-stream-caret" aria-hidden="true" />}
     </div>
@@ -209,7 +224,7 @@ const Chat = () => {
   }, [loading, user, navigate]);
 
   useEffect(() => {
-    try { setChats(JSON.parse(localStorage.getItem(key)) || []); } catch (e) { setChats([]); }
+    try { setChats((JSON.parse(localStorage.getItem(key)) || []).map((chat) => ({ ...chat, msgs: chat.msgs.map((message) => ({ ...message, animate: false })) }))); } catch (e) { setChats([]); }
     setActiveId(null);
   }, [key]);
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(chats)); } catch (e) { /* ignore */ } }, [chats, key]);
@@ -236,7 +251,7 @@ const Chat = () => {
     setBusy(true);
     try {
       const data = await askBackend(text, setStreamingData);
-      add({ role: 'ai', data });
+      add({ role: 'ai', data, animate: true });
     } catch (error) {
       add({ role: 'ai', data: { text: error.message || 'Unable to reach the health assistant. Please try again.' }, error: true });
     } finally {
