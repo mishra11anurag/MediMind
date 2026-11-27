@@ -24,19 +24,86 @@ const SUG = [
 ];
 const RISK = { low: ['General guidance', '--low'], mod: ['General guidance', '--mod'], high: ['Seek urgent care', '--high'] };
 
-/* Calls the existing FastAPI symptom guidance endpoint. */
-async function askBackend(message) {
-  const res = await fetch('/analyze', {
+function extractPartialSummary(jsonText) {
+  const marker = '"summary"';
+  const markerIndex = jsonText.indexOf(marker);
+  if (markerIndex < 0) return '';
+  const colon = jsonText.indexOf(':', markerIndex + marker.length);
+  if (colon < 0) return '';
+  let i = colon + 1;
+  while (/\s/.test(jsonText[i] || '')) i += 1;
+  if (jsonText[i] !== '"') return '';
+  i += 1;
+
+  let value = '';
+  const escapes = { '"': '"', '\\': '\\', '/': '/', b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
+  for (; i < jsonText.length; i += 1) {
+    const char = jsonText[i];
+    if (char === '"') return value;
+    if (char !== '\\') { value += char; continue; }
+    i += 1;
+    if (i >= jsonText.length) break;
+    const escaped = jsonText[i];
+    if (escaped === 'u') {
+      const hex = jsonText.slice(i + 1, i + 5);
+      if (hex.length < 4 || !/^[0-9a-f]{4}$/i.test(hex)) break;
+      value += String.fromCharCode(parseInt(hex, 16));
+      i += 4;
+    } else {
+      value += escapes[escaped] ?? escaped;
+    }
+  }
+  return value;
+}
+
+async function askBackend(message, onProgress) {
+  const res = await fetch('/analyze/stream', {
     method: 'POST',
     headers: api.getHeaders(),
     credentials: 'include',
     body: JSON.stringify({ symptoms: message }),
   });
-  const d = await res.json().catch(() => ({}));
-  if (!res.ok || d.success === false) {
-    throw new Error(d.error || d.detail?.error || d.detail?.message || 'Unable to get a response. Please try again.');
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.error || error.detail?.error || error.detail?.message || 'Unable to get a response. Please try again.');
   }
-  if (!d.guidance) throw new Error('The server returned an unexpected response. Please try again.');
+  if (!res.body) throw new Error('Streaming is unavailable in this browser. Please try again.');
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let generated = '';
+  let completedResponse = null;
+
+  const handleFrame = (frame) => {
+    const data = frame.split(/\r?\n/).filter((line) => line.startsWith('data:')).map((line) => line.slice(5).trimStart()).join('\n');
+    if (!data) return;
+    const event = JSON.parse(data);
+    if (event.type === 'token') {
+      generated += event.text || '';
+      onProgress(extractPartialSummary(generated));
+    } else if (event.type === 'complete') {
+      completedResponse = event.response;
+    } else if (event.type === 'error') {
+      throw new Error(event.message || 'The AI service could not complete the response.');
+    }
+  };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+    let boundary = buffer.indexOf('\n\n');
+    while (boundary >= 0) {
+      handleFrame(buffer.slice(0, boundary));
+      buffer = buffer.slice(boundary + 2);
+      boundary = buffer.indexOf('\n\n');
+    }
+    if (done) break;
+  }
+  if (buffer.trim()) handleFrame(buffer);
+  if (!completedResponse?.guidance) throw new Error('The server ended the stream before completing the response. Please try again.');
+
+  const d = completedResponse;
   return {
     risk: d.emergency_detected ? 'high' : 'low',
     intro: d.guidance.summary || 'Here is general health information for your question.',
@@ -88,6 +155,7 @@ const Chat = () => {
   const [activeId, setActiveId] = useState(null);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [open, setOpen] = useState(false);
   const endRef = useRef(null);
   const taRef = useRef(null);
@@ -126,14 +194,16 @@ const Chat = () => {
     const add = (m) => setChats((c) => c.map((x) => (x.id === id ? { ...x, msgs: [...x.msgs, m] } : x)));
     add({ role: 'user', text });
     setInput('');
+    setStreamingText('');
     setBusy(true);
     try {
-      const data = await askBackend(text);
+      const data = await askBackend(text, setStreamingText);
       add({ role: 'ai', data });
     } catch (error) {
       add({ role: 'ai', data: { text: error.message || 'Unable to reach the health assistant. Please try again.' }, error: true });
     } finally {
       setBusy(false);
+      setStreamingText('');
     }
   };
 
@@ -209,7 +279,14 @@ const Chat = () => {
               ))
             )}
             {busy && (
-              <div className="cp-row a"><div className="cp-av">M</div><div className="cp-b"><div className="cp-typing"><i /><i /><i /></div></div></div>
+              <div className="cp-row a">
+                <div className="cp-av">M</div>
+                {streamingText ? (
+                  <div className="cp-b cp-streaming"><p>{streamingText}<span className="cp-stream-caret" aria-hidden="true" /></p></div>
+                ) : (
+                  <div className="cp-b"><div className="cp-typing"><i /><i /><i /></div></div>
+                )}
+              </div>
             )}
             <div ref={endRef} />
           </div>

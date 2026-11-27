@@ -75,6 +75,9 @@
 .cp-row.a .cp-b { background: var(--ai); border-bottom-left-radius: 6px; }
 .cp-row.a .cp-av { width: 32px; height: 32px; font-size: 13px; margin-top: 2px; }
 .cp-b.cp-error { border: 1px solid var(--high); }
+.cp-b.cp-streaming p { white-space: pre-wrap; }
+.cp-stream-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: text-bottom; background: var(--acc2); animation: cp-caret 1s steps(2, start) infinite; }
+@keyframes cp-caret { to { visibility: hidden; } }
 .cp-b p { margin: 0 0 8px; }
 .cp-b p:last-child { margin: 0; }
 .cp-b h4 { margin: 12px 0 4px; font-size: 13px; color: var(--acc2); }

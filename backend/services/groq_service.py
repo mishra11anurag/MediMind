@@ -55,16 +55,15 @@ def generate_health_guidance(request: AnalyzeRequest) -> GuidanceContent:
         response_format={"type": "json_object"},
     )
 
-    # Step 3: Parse Groq's JSON text into a Python dictionary
-    content = response.choices[0].message.content
+    return parse_guidance_content(response.choices[0].message.content or "")
+
+
+def parse_guidance_content(content: str) -> GuidanceContent:
     try:
         guidance_data = json.loads(content)
     except json.JSONDecodeError as exc:
-        raise ValueError(
-            f"Groq returned invalid JSON: {content[:200]}"
-        ) from exc
+        raise ValueError(f"Groq returned invalid JSON: {content[:200]}") from exc
 
-    # Step 4: Validate and return as a Pydantic model
     return GuidanceContent(
         summary=guidance_data.get("summary", "No summary available."),
         possible_causes=guidance_data.get("possible_causes", []),
@@ -72,3 +71,21 @@ def generate_health_guidance(request: AnalyzeRequest) -> GuidanceContent:
         when_to_seek_care=guidance_data.get("when_to_seek_care", []),
         general_advice=guidance_data.get("general_advice", ""),
     )
+
+
+def stream_health_guidance(request: AnalyzeRequest):
+    """Yield JSON text deltas from Groq for the chat streaming endpoint."""
+    prompt = build_prompt(request)
+    client = _get_groq_client()
+    stream = client.chat.completions.create(
+        model=settings.DEFAULT_LLM_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.4,
+        response_format={"type": "json_object"},
+        stream=True,
+    )
+
+    for chunk in stream:
+        delta = chunk.choices[0].delta.content
+        if delta:
+            yield delta
