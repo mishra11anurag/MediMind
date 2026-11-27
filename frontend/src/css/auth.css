@@ -1,0 +1,697 @@
+/* MediMind Auth Styles - Ported from reference design */
+/* ============================================================ */
+
+/* CSS Custom Properties - Light theme (default) */
+:root {
+  --panel: #f6f3ff;
+  --ink: #15103d;
+  --sub: #3a3766;
+  --ph: #7d7aa6;
+  --line: #dcd6f5;
+  --field: #f4f1ff;
+  --link: #3b28cc;
+  --tog: #efecff;
+  --togc: #3b28cc;
+}
+
+/* Dark theme - only applies to right panel when .dark class is present */
+.right.dark {
+  --panel: #14112e;
+  --ink: #ece9ff;
+  --sub: #bdb9e6;
+  --ph: #8f8bc0;
+  --line: #2c2757;
+  --field: #1c1840;
+  --link: #9b86ff;
+  --tog: #262152;
+  --togc: #cfc6ff;
+}
+
+/* Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light;
+  height: 100%;
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  word-spacing: normal;
+  color: var(--ink);
+  /* Page background ALWAYS light, regardless of OS dark mode */
+  background:
+    radial-gradient(900px 420px at 50% 108%, #f8e4fd, transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, #7da0fa, transparent 70%),
+    linear-gradient(160deg, #bdb9fc, #d7d6fd);
+  background-color: #cdd5fd;
+  overflow: hidden;
+}
+
+/* Page container - fills viewport, centers the wrapper, never scrolls */
+.auth-page {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 16px;
+  position: relative;
+}
+
+/* Wrapper - centered, takes the card's SCALED size */
+.card-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Card - fixed design size 720x770, scaled via transform */
+.card {
+  width: 720px;
+  height: 770px;
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow:
+    0 30px 80px -30px rgba(70, 50, 190, .5),
+    0 0 0 1px rgba(255, 255, 255, .35);
+  flex: none;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.card[hidden] {
+  display: none;
+}
+
+/* Reduced motion animation */
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: in .5s ease both;
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+/* Reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0;
+  word-spacing: normal;
+  color: var(--ink);
+  /* Page background ALWAYS light, regardless of OS dark mode */
+  background:
+    radial-gradient(900px 420px at 50% 108%, #f8e4fd, transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, #7da0fa, transparent 70%),
+    linear-gradient(160deg, #bdb9fc, #d7d6fd);
+  background-color: #cdd5fd;
+  overflow: hidden;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+svg {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* Card - fixed design size 720x770 */
+.card {
+  width: 720px;
+  height: 770px;
+  border-radius: 28px;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow:
+    0 30px 80px -30px rgba(70, 50, 190, .5),
+    0 0 0 1px rgba(255, 255, 255, .35);
+  flex: none;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.card[hidden] {
+  display: none;
+}
+
+/* Left panel - 372px wide, full card height */
+.left {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 372px;
+  height: 100%;
+  color: #fff;
+  overflow: hidden;
+}
+
+.login .left {
+  background: linear-gradient(175deg, #3a38a2 0%, #2c3086 38%, #403d9e 64%, #2a2a78 100%);
+}
+
+.signup .left {
+  background:
+    radial-gradient(260px 220px at 20% 8%, rgba(90, 90, 230, .55), transparent 70%),
+    linear-gradient(180deg, #34369f 0%, #2b2f70 35%, #1f2756 65%, #0f1738 100%);
+}
+
+.left > * {
+  position: absolute;
+}
+
+.left img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+.logo {
+  left: 34px;
+  top: 55px;
+  width: 90px;
+  height: 86px;
+}
+
+.word {
+  left: 131px;
+  top: 72px;
+  font-size: 29px;
+  line-height: 36px;
+  font-weight: 700;
+}
+
+.word i {
+  font-style: normal;
+  background: linear-gradient(90deg, #c9b2ff, #8f7cff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tag {
+  left: 132px;
+  top: 111px;
+  font-size: 14px;
+  line-height: 18px;
+  opacity: .85;
+}
+
+.h {
+  left: 39px;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+}
+
+.script {
+  left: 36px;
+}
+
+.talk {
+  left: 39px;
+  top: 383px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.para {
+  left: 39px;
+  top: 413px;
+  width: 240px;
+  font-size: 16px;
+  line-height: 24px;
+  opacity: .82;
+}
+
+.hero {
+  left: 0;
+  top: 485px;
+  width: 332px;
+  height: 285px;
+}
+
+.feat {
+  left: 38px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  font-size: 17px;
+  line-height: 24px;
+  width: 300px;
+}
+
+.feat img {
+  width: 56px;
+  height: 56px;
+}
+
+/* Right panel */
+.right {
+  position: absolute;
+  left: 330px;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--panel);
+  border-radius: 30px 0 0 30px;
+  padding: 0 33px 0 36px;
+  transition: background .25s;
+}
+
+.right.dark {
+  --panel: #14112e;
+  --ink: #ece9ff;
+  --sub: #bdb9e6;
+  --ph: #8f8bc0;
+  --line: #2c2757;
+  --field: #1c1840;
+  --link: #9b86ff;
+  --tog: #262152;
+  --togc: #cfc6ff;
+}
+
+.tog {
+  position: absolute;
+  top: 21px;
+  right: 33px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--tog);
+  color: var(--togc);
+  display: grid;
+  place-items: center;
+}
+
+.tog svg {
+  width: 24px;
+  height: 24px;
+}
+
+h1 {
+  font-size: 29px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sub {
+  font-size: 17px;
+  line-height: 25px;
+  color: var(--ink);
+}
+
+.f {
+  position: relative;
+  height: var(--fh, 57px);
+  margin-top: var(--fg, 24px);
+}
+
+.f input {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  border-radius: 18px;
+  padding: 0 54px 0 60px;
+  font-size: 16px;
+  outline: 0;
+  color: var(--ink);
+}
+
+.f input::placeholder {
+  color: var(--ph);
+}
+
+.f input:focus {
+  border-color: #7c5cf0;
+  box-shadow: 0 0 0 4px rgba(124, 92, 240, .16);
+}
+
+.f > svg {
+  position: absolute;
+  left: 19px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sub);
+  width: 24px;
+  height: 24px;
+}
+
+.f .eye {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  color: var(--sub);
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 16px;
+  height: 24px;
+}
+
+.row label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.row input {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #4b34d1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+
+.row input:not(:checked) {
+  background: var(--field);
+  border: 1.5px solid var(--line);
+}
+
+.row input:checked::after {
+  content: "";
+  width: 10px;
+  height: 5px;
+  border: 2.4px solid #fff;
+  border-top: 0;
+  border-right: 0;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(90deg, #7450e8, #4a38d4);
+  box-shadow: 0 12px 24px -12px rgba(75, 56, 210, .7);
+}
+
+.btn:hover {
+  filter: brightness(1.06);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  filter: none;
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 20px;
+  font-size: 14px;
+  color: var(--sub);
+  justify-content: center;
+}
+
+.or:before,
+.or:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.soc {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.soc:hover {
+  border-color: #7c5cf0;
+}
+
+.foot {
+  text-align: center;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--ink);
+}
+
+.foot a {
+  margin-left: 4px;
+}
+
+/* Login geometry */
+.login h1 {
+  margin-top: 112px;
+}
+
+.login .sub {
+  margin-top: 14px;
+}
+
+.login .f:first-of-type {
+  margin-top: 37px;
+}
+
+.login .row {
+  margin-top: 25px;
+}
+
+.login .btn {
+  margin-top: 28px;
+  height: 59px;
+}
+
+.login .or {
+  margin-top: 24px;
+}
+
+.login .soc {
+  height: 51px;
+}
+
+.login .s1 {
+  margin-top: 17px;
+}
+
+.login .s2 {
+  margin-top: 11px;
+}
+
+.login .foot {
+  margin-top: 46px;
+}
+
+/* Signup geometry */
+.signup h1 {
+  margin-top: 96px;
+}
+
+.signup .sub {
+  margin-top: 8px;
+}
+
+.signup .sub b {
+  font-weight: 400;
+  color: #6a4be0;
+}
+
+.signup .fs {
+  --fh: 55px;
+  --fg: 10px;
+}
+
+.signup .fs .f:first-child {
+  margin-top: 27px;
+}
+
+.signup .btn {
+  margin-top: 23px;
+  height: 52px;
+}
+
+.signup .or {
+  margin-top: 12px;
+}
+
+.signup .soc {
+  height: 47px;
+}
+
+.signup .s1 {
+  margin-top: 12px;
+}
+
+.signup .s2 {
+  margin-top: 10px;
+}
+
+.signup .foot {
+  margin-top: 29px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: in .5s ease both;
+  }
+  @keyframes in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+
+/* Error messages - positioned absolutely so they don't shift layout */
+.field-error {
+  position: absolute;
+  bottom: -20px;
+  left: 60px;
+  font-size: 12px;
+  color: #e03131;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.f.has-error input {
+  border-color: #e03131;
+}
+
+.f.has-error input:focus {
+  border-color: #e03131;
+  box-shadow: 0 0 0 4px rgba(224, 49, 49, .16);
+}
+
+/* Loading state */
+.btn.loading {
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+/* Focus visible */
+:focus-visible {
+  outline: 2px solid #7c5cf0;
+  outline-offset: 2px;
+}
+
+/* Smooth transitions */
+.right {
+  transition: background .25s;
+}
+
+/* Prevent global img rules from affecting our absolutely positioned images */
+.left img,
+.right img {
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+
+.left img[class="logo"],
+.left img[class="hero"],
+.left img[class="script"],
+.left img[class="feat"] img,
+.left img[class="quote"] {
+  width: auto;
+  height: auto;
+}
+
+/* Ensure images in left panel keep their explicit dimensions */
+.left .logo { width: 90px; height: 86px; }
+.left .hero { width: 332px; height: 285px; }
+.left .script { width: auto; height: auto; }
+.left .feat img { width: 56px; height: 56px; }
+.left img[style*="top: 635px"] { width: auto; height: auto; }
+/* ---- keep auth pages independent of chat.css ---- */
+html:has(.auth-page) { color-scheme: light; scroll-padding-top: 0; }
+body:has(.auth-page) {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #15103d;
+  background:
+    radial-gradient(900px 420px at 50% 108%, #f8e4fd, transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, #7da0fa, transparent 70%),
+    linear-gradient(160deg, #bdb9fc, #d7d6fd);
+  background-color: #cdd5fd;
+}
+
+/* text must follow the panel theme */
+.right { color: var(--ink); }
+.right button, .right input { color: inherit; }
+.right .soc, .right .row label { color: var(--ink); }
+.right .row a, .right .foot a { color: var(--link); }
+
+/* right panel owns its theme variables (beats chat.css / OS dark mode) */
+.right{--panel:#f6f3ff;--ink:#15103d;--sub:#3a3766;--ph:#7d7aa6;--line:#dcd6f5;--field:#f4f1ff;--link:#3b28cc;--tog:#efecff;--togc:#3b28cc}
+.right.dark{--panel:#14112e;--ink:#ece9ff;--sub:#bdb9e6;--ph:#8f8bc0;--line:#2c2757;--field:#1c1840;--link:#9b86ff;--tog:#262152;--togc:#cfc6ff}
+
+/* stop the unscaled card being centred inside the scaled wrapper */
+.card-wrapper{display:block !important}
+.card-wrapper > .card{transform-origin:top left !important;margin:0 !important}

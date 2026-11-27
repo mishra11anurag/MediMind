@@ -1,0 +1,174 @@
+<svg width="1056" height="528" viewBox="0 0 1056 528" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Sky gradient - deep indigo to purple -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2d1b5e"/>
+      <stop offset="30%" stop-color="#3a2a78"/>
+      <stop offset="60%" stop-color="#4a3a90"/>
+      <stop offset="100%" stop-color="#5a4ab8"/>
+    </linearGradient>
+    
+    <!-- Mountain layers - layered purple mountains -->
+    <linearGradient id="mountFar" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3a2a78"/>
+      <stop offset="100%" stop-color="#2d1b5e"/>
+    </linearGradient>
+    <linearGradient id="mountMid" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a3a90"/>
+      <stop offset="100%" stop-color="#3a2a78"/>
+    </linearGradient>
+    <linearGradient id="mountNear" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5a4ab8"/>
+      <stop offset="100%" stop-color="#4a3a90"/>
+    </linearGradient>
+    
+    <!-- Ground/rock -->
+    <linearGradient id="groundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a3a90"/>
+      <stop offset="100%" stop-color="#3a2a78"/>
+    </linearGradient>
+    
+    <!-- Sun gradients - low orange/pink sun -->
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffb347" stop-opacity="1"/>
+      <stop offset="25%" stop-color="#ff8c42" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#ff6b5c" stop-opacity="0.6"/>
+      <stop offset="75%" stop-color="#e85a7a" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#5a4ab8" stop-opacity="0"/>
+    </radialGradient>
+    
+    <radialGradient id="sunCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff5e0"/>
+      <stop offset="40%" stop-color="#ffe8c0"/>
+      <stop offset="100%" stop-color="#ffb347"/>
+    </radialGradient>
+    
+    <!-- Sun rays -->
+    <radialGradient id="sunRays" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#ffb347" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+    </radialGradient>
+    
+    <!-- Cloud gradients -->
+    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5a4ab8" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#3a2a78" stop-opacity="0.2"/>
+    </linearGradient>
+    
+    <!-- Filters -->
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="sunBlur" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="24" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    
+    <!-- Fade gradient for illustration top -->
+    <linearGradient id="illustrationFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#14123a" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#14123a" stop-opacity="0.1"/>
+      <stop offset="60%" stop-color="#14123a" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#14123a" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Sky background -->
+  <rect width="1056" height="528" fill="url(#skyGrad)"/>
+  
+  <!-- Sun rays (behind sun) -->
+  <circle cx="528" cy="380" r="180" fill="url(#sunRays)" filter="url(#sunBlur)"/>
+  
+  <!-- Sun outer glow -->
+  <circle cx="528" cy="380" r="100" fill="url(#sunGlow)" filter="url(#sunBlur)"/>
+  
+  <!-- Sun core -->
+  <circle cx="528" cy="380" r="48" fill="url(#sunCore)" filter="url(#softGlow)"/>
+  
+  <!-- Far mountains -->
+  <path d="M-50 380 Q200 300 400 340 Q600 280 800 320 Q1000 360 1100 360 L1100 578 L-50 578 Z" fill="url(#mountFar)" opacity="0.5"/>
+  
+  <!-- Mid mountains -->
+  <path d="M-50 410 Q220 330 440 370 Q660 310 880 350 Q1100 390 1100 390 L1100 578 L-50 578 Z" fill="url(#mountMid)" opacity="0.7"/>
+  
+  <!-- Near mountains -->
+  <path d="M-50 440 Q200 360 400 400 Q600 340 800 380 Q1000 420 1100 420 L1100 578 L-50 578 Z" fill="url(#mountNear)"/>
+  
+  <!-- Clouds -->
+  <g fill="url(#cloudGrad)" opacity="0.4">
+    <ellipse cx="150" cy="100" rx="80" ry="30"/>
+    <ellipse cx="220" cy="90" rx="60" ry="25"/>
+    <ellipse cx="850" cy="120" rx="90" ry="35"/>
+    <ellipse cx="940" cy="110" rx="70" ry="28"/>
+    <ellipse cx="528" cy="80" rx="120" ry="30" opacity="0.3"/>
+  </g>
+  
+  <!-- Ground/rock formation -->
+  <path d="M-50 440 Q200 420 528 450 Q856 480 1100 460 L1100 578 L-50 578 Z" fill="url(#groundGrad)"/>
+  
+  <!-- Foreground rock detail -->
+  <path d="M50 460 Q150 440 280 460 Q350 480 420 460" fill="#3a2a78" opacity="0.6"/>
+  <path d="M600 470 Q700 450 820 470 Q900 490 980 470" fill="#3a2a78" opacity="0.5"/>
+  
+  <!-- Person SITTING on rock (centered, low on the rock) -->
+  <g transform="translate(528, 420)">
+    <!-- Shadow on rock -->
+    <ellipse cx="0" cy="32" rx="28" ry="6" fill="#14123a" opacity="0.3"/>
+    
+    <!-- Legs bent (sitting) -->
+    <g fill="#14123a">
+      <path d="M-20 0 L-25 30" stroke="#14123a" stroke-width="10" stroke-linecap="round"/>
+      <path d="M20 0 L25 30" stroke="#14123a" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="-25" cy="30" rx="6" ry="4"/>
+      <ellipse cx="25" cy="30" rx="6" ry="4"/>
+    </g>
+    
+    <!-- Torso/body -->
+    <g fill="#14123a">
+      <path d="M-18 0 Q-25 -30 -18 -60" stroke="#14123a" stroke-width="16" stroke-linecap="round" fill="none"/>
+      <path d="M18 0 Q25 -30 18 -60" stroke="#14123a" stroke-width="16" stroke-linecap="round" fill="none"/>
+      <path d="M-14 0 Q-14 -45 0 -55 Q14 -45 14 0 Z"/>
+    </g>
+    
+    <!-- Head -->
+    <g fill="#14123a">
+      <ellipse cx="0" cy="-78" rx="16" ry="18"/>
+      <!-- Hair -->
+      <path d="M-16 -90 Q-22 -100 -10 -108 Q10 -100 16 -90 Z" fill="#0e0c28"/>
+    </g>
+    
+    <!-- Face looking at sunset (eyes up toward sun) -->
+    <g fill="#0a0820">
+      <ellipse cx="-5" cy="-80" rx="2.5" ry="1.5"/>
+      <ellipse cx="5" cy="-80" rx="2.5" ry="1.5"/>
+    </g>
+    
+    <!-- Earbuds/headphones hint -->
+    <g stroke="#b79bff" stroke-width="1.8" fill="none" opacity="0.5">
+      <path d="M-20 -70 Q-25 -78 -20 -86"/>
+      <path d="M20 -70 Q25 -78 20 -86"/>
+    </g>
+  </g>
+  
+  <!-- Sun reflection on mountains/water -->
+  <path d="M300 340 Q528 300 756 340" stroke="#ffb347" stroke-width="2" stroke-linecap="round" opacity="0.25" filter="url(#softGlow)" fill="none"/>
+  
+  <!-- Floating light particles -->
+  <g fill="#ffb347" opacity="0.4">
+    <circle cx="200" cy="200" r="2"/>
+    <circle cx="400" cy="180" r="1.5"/>
+    <circle cx="600" cy="220" r="2"/>
+    <circle cx="800" cy="190" r="1.5"/>
+    <circle cx="300" cy="280" r="1.5"/>
+    <circle cx="700" cy="260" r="1.5"/>
+    <circle cx="150" cy="300" r="1"/>
+    <circle cx="900" cy="250" r="2"/>
+  </g>
+</svg>
